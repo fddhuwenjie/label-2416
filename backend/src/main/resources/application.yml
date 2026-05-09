@@ -1,0 +1,40 @@
+server:
+  port: 8416
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/library_db?useUnicode=true&characterEncoding=utf8mb4&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  jackson:
+    default-property-inclusion: non_null
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.library.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com.library: INFO
+    com.library.mapper: DEBUG
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:library-management-system-secret-key-2024}
+  expiration: ${JWT_EXPIRATION:86400000}
+
+# File upload path
+file:
+  upload-path: ${user.home}/library-uploads/

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.library.mapper.BookReviewMapper">
+
+    <select id="findById" resultType="com.library.entity.BookReview">
+        SELECT * FROM book_review WHERE id = #{id}
+    </select>
+
+    <select id="findByUserIdAndBookId" resultType="com.library.entity.BookReview">
+        SELECT * FROM book_review WHERE user_id = #{userId} AND book_id = #{bookId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO book_review (user_id, book_id, rating, content)
+        VALUES (#{userId}, #{bookId}, #{rating}, #{content})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM book_review WHERE id = #{id}
+    </delete>
+
+    <select id="findByBookIdWithUser" resultType="com.library.dto.ReviewResponse">
+        SELECT r.*, u.nickname
+        FROM book_review r
+        LEFT JOIN sys_user u ON r.user_id = u.id
+        WHERE r.book_id = #{bookId}
+        ORDER BY r.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByBookId" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM book_review WHERE book_id = #{bookId}
+    </select>
+
+    <select id="findRatingStatsByBookId" resultType="com.library.dto.BookRatingStats">
+        SELECT 
+            #{bookId} as bookId,
+            AVG(rating) as avgRating,
+            COUNT(*) as reviewCount
+        FROM book_review 
+        WHERE book_id = #{bookId}
+    </select>
+
+    <select id="findRatingStatsByBookIds" resultType="com.library.dto.BookRatingStats">
+        SELECT 
+            book_id as bookId,
+            AVG(rating) as avgRating,
+            COUNT(*) as reviewCount
+        FROM book_review 
+        WHERE book_id IN 
+        <foreach collection="bookIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        GROUP BY book_id
+    </select>
+
+</mapper>
