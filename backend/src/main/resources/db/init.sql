@@ -58,9 +58,14 @@ CREATE TABLE `borrow_record` (
     `return_date` DATETIME DEFAULT NULL COMMENT 'Return Date',
     `status` TINYINT NOT NULL DEFAULT 0 COMMENT 'Status: 0-Borrowed, 1-Returned, 2-Overdue',
     `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT 'Create Time',
+    `active_borrow_check` VARCHAR(100) GENERATED ALWAYS AS (
+        CASE WHEN `status` = 0 THEN CONCAT(`user_id`, '-', `book_id`) ELSE CONCAT(`id`, '-', `user_id`, '-', `book_id`) END
+    ) STORED COMMENT '用于确保同一用户同一本书只能有一条活跃借阅记录',
     PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_active_borrow` (`active_borrow_check`),
     KEY `idx_user_id` (`user_id`),
-    KEY `idx_book_id` (`book_id`)
+    KEY `idx_book_id` (`book_id`),
+    KEY `idx_status_due_date` (`status`, `due_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Borrow Record Table';
 
 -- Category table
