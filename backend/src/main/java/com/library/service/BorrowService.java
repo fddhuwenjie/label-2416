@@ -5,6 +5,7 @@ import com.library.entity.BorrowRecord;
 import com.library.mapper.BookMapper;
 import com.library.mapper.BorrowRecordMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,23 +45,29 @@ public class BorrowService {
         record.setDueDate(LocalDateTime.now().plusDays(30));
         record.setStatus(0);
 
-        borrowRecordMapper.insert(record);
+        try {
+            borrowRecordMapper.insert(record);
+        } catch (DuplicateKeyException e) {
+            throw new BusinessException("您已借阅过这本书，请先归还");
+        }
         return record;
     }
 
     @Transactional
     public BorrowRecord returnBook(Long userId, Long bookId) {
-        BorrowRecord record = borrowRecordMapper.findActiveBorrow(userId, bookId);
-        if (record == null) {
+        int rows = borrowRecordMapper.returnByCas(userId, bookId);
+        if (rows == 0) {
             throw new BusinessException("未找到有效的借阅记录");
         }
 
         bookMapper.increaseStock(bookId);
 
-        record.setReturnDate(LocalDateTime.now());
-        record.setStatus(1);
-        borrowRecordMapper.update(record);
-
+        BorrowRecord record = borrowRecordMapper.findActiveBorrow(userId, bookId);
+        if (record == null) {
+            record = new BorrowRecord();
+            record.setUserId(userId);
+            record.setBookId(bookId);
+        }
         return record;
     }
 

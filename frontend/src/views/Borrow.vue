@@ -16,6 +16,10 @@
           <span class="stat-value">{{ returnedCount }}</span>
           <span class="stat-label">已归还</span>
         </div>
+        <div class="stat-item stat-overdue">
+          <span class="stat-value overdue-value">{{ overdueCount }}</span>
+          <span class="stat-label">已逾期</span>
+        </div>
       </div>
     </div>
 
@@ -57,6 +61,9 @@
               <p v-if="isAdmin" class="record-user">
                 <el-icon><User /></el-icon>
                 {{ record.username || '未知用户' }}
+              </p>
+              <p v-if="record.status === 2" class="overdue-hint">
+                该借阅已逾期，请尽快归还
               </p>
             </div>
 
@@ -124,6 +131,7 @@ export default {
     // 统计数据
     const borrowedCount = computed(() => records.value.filter(r => r.status === 0).length)
     const returnedCount = computed(() => records.value.filter(r => r.status === 1).length)
+    const overdueCount = computed(() => records.value.filter(r => r.status === 2).length)
 
     // 图书封面渐变色
     const gradients = [
@@ -232,6 +240,7 @@ export default {
       isAdmin,
       borrowedCount,
       returnedCount,
+      overdueCount,
       getBookGradient,
       loadRecords,
       handleReturn,
@@ -396,6 +405,24 @@ export default {
 
 .record-card.is-overdue {
   border-left: 4px solid #ff3b30;
+  background: linear-gradient(90deg, #fff5f5 0%, #ffffff 30%);
+}
+
+.record-card.is-overdue .status-tag {
+  animation: overdue-pulse 2s ease-in-out infinite;
+}
+
+@keyframes overdue-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.stat-overdue {
+  border: 1px solid #ffe0e0;
+}
+
+.overdue-value {
+  color: #ff3b30 !important;
 }
 
 /* 图书封面 */
@@ -442,6 +469,13 @@ export default {
   font-size: 13px;
   color: #86868b;
   margin: 0;
+}
+
+.overdue-hint {
+  font-size: 12px;
+  color: #ff3b30;
+  margin: 4px 0 0 0;
+  font-weight: 500;
 }
 
 /* 日期信息 */
