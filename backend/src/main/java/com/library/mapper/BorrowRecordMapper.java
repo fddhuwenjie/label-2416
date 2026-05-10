@@ -31,4 +31,8 @@ public interface BorrowRecordMapper {
     List<Map<String, Object>> countBorrowByCategory();
 
     List<Map<String, Object>> countByCategory();
+
+    int returnBookAtomic(@Param("userId") Long userId, @Param("bookId") Long bookId);
+
+    int markOverdueRecords();
 }

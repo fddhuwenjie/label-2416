@@ -52,4 +52,16 @@
         SELECT category, COUNT(*) AS count FROM book GROUP BY category
     </select>
 
+    <update id="returnBookAtomic">
+        UPDATE borrow_record 
+        SET status = 1, return_date = NOW() 
+        WHERE user_id = #{userId} AND book_id = #{bookId} AND status = 0
+    </update>
+
+    <update id="markOverdueRecords">
+        UPDATE borrow_record 
+        SET status = 2 
+        WHERE status = 0 AND due_date < NOW()
+    </update>
+
 </mapper>
