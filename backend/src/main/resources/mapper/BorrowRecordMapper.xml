@@ -11,6 +11,11 @@
         UPDATE borrow_record SET return_date = #{returnDate}, status = #{status} WHERE id = #{id}
     </update>
 
+    <update id="returnByCas">
+        UPDATE borrow_record SET status = 1, return_date = NOW()
+        WHERE user_id = #{userId} AND book_id = #{bookId} AND status = 0
+    </update>
+
     <select id="findByUserId" resultType="com.library.entity.BorrowRecord">
         SELECT br.*, b.title AS book_title, u.username
         FROM borrow_record br
@@ -51,5 +56,10 @@
     <select id="countByCategory" resultType="java.util.Map">
         SELECT category, COUNT(*) AS count FROM book GROUP BY category
     </select>
+
+    <update id="markOverdue">
+        UPDATE borrow_record SET status = 2
+        WHERE status = 0 AND due_date &lt; NOW()
+    </update>
 
 </mapper>

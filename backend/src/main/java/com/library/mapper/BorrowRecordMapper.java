@@ -18,6 +18,8 @@ public interface BorrowRecordMapper {
 
     int update(BorrowRecord record);
 
+    int returnByCas(@Param("userId") Long userId, @Param("bookId") Long bookId);
+
     List<BorrowRecord> findByUserId(@Param("userId") Long userId);
 
     List<BorrowRecord> findAll();
@@ -31,4 +33,6 @@ public interface BorrowRecordMapper {
     List<Map<String, Object>> countBorrowByCategory();
 
     List<Map<String, Object>> countByCategory();
+
+    int markOverdue();
 }
