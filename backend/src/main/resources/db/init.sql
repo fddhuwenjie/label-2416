@@ -59,6 +59,7 @@ CREATE TABLE `borrow_record` (
     `status` TINYINT NOT NULL DEFAULT 0 COMMENT 'Status: 0-Borrowed, 1-Returned, 2-Overdue',
     `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT 'Create Time',
     PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_user_book_status` (`user_id`, `book_id`, `status`),
     KEY `idx_user_id` (`user_id`),
     KEY `idx_book_id` (`book_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Borrow Record Table';

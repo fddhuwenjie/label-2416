@@ -33,6 +33,28 @@
         WHERE br.user_id = #{userId} AND br.book_id = #{bookId} AND br.status = 0
     </select>
 
+    <select id="findByUserIdAndBookId" resultType="com.library.entity.BorrowRecord">
+        SELECT br.*, b.title AS book_title, u.username
+        FROM borrow_record br
+        LEFT JOIN book b ON br.book_id = b.id
+        LEFT JOIN sys_user u ON br.user_id = u.id
+        WHERE br.user_id = #{userId} AND br.book_id = #{bookId}
+        ORDER BY br.create_time DESC
+        LIMIT 1
+    </select>
+
+    <update id="updateStatusToReturned">
+        UPDATE borrow_record
+        SET status = 1, return_date = #{returnDate}
+        WHERE user_id = #{userId} AND book_id = #{bookId} AND status = 0
+    </update>
+
+    <update id="updateOverdueRecords">
+        UPDATE borrow_record
+        SET status = 2
+        WHERE status = 0 AND due_date < NOW()
+    </update>
+
     <select id="countBorrowed" resultType="java.lang.Long">
         SELECT COUNT(*) FROM borrow_record WHERE status = 0
     </select>

@@ -16,6 +16,10 @@
           <span class="stat-value">{{ returnedCount }}</span>
           <span class="stat-label">已归还</span>
         </div>
+        <div class="stat-item stat-overdue" v-if="overdueCount > 0">
+          <span class="stat-value">{{ overdueCount }}</span>
+          <span class="stat-label">已逾期</span>
+        </div>
       </div>
     </div>
 
