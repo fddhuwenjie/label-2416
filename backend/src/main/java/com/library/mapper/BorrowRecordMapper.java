@@ -4,6 +4,7 @@ import com.library.entity.BorrowRecord;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -23,6 +24,12 @@ public interface BorrowRecordMapper {
     List<BorrowRecord> findAll();
 
     BorrowRecord findActiveBorrow(@Param("userId") Long userId, @Param("bookId") Long bookId);
+
+    BorrowRecord findByUserIdAndBookId(@Param("userId") Long userId, @Param("bookId") Long bookId);
+
+    int updateStatusToReturned(@Param("userId") Long userId, @Param("bookId") Long bookId, @Param("returnDate") LocalDateTime returnDate);
+
+    int updateOverdueRecords();
 
     Long countBorrowed();
 
